@@ -1,5 +1,5 @@
 -- Prime Visuals | FTAP visual customization
-local VERSION="3.2.4s"
+local VERSION="3.2.4t"
 local vortexLaunching=false
 local lastProfileBeforeLoad
 local sessionStarted=os.clock()
@@ -336,6 +336,8 @@ local ru={
     ["Reveal invisible characters"]="Показывать невидимых персонажей",
     ["Lighting presets"]="Пресеты освещения",
     ["Scene presets"]="Каталог шейдеров",
+    ["Shader sky priority"]="Приоритет скайбокса",["Custom sky first"]="Свой скайбокс",
+    ["Shader sky first"]="Скайбокс шейдера",
     ["Collection"]="Коллекция",["All collections"]="Все коллекции",
     ["All shaders"]="Все шейдеры",["Daylight"]="Дневные",["Night"]="Ночные",["Warm"]="Тёплые",["Cool"]="Холодные",["Foggy"]="Туман",["Monochrome"]="Монохром",["Vivid"]="Насыщенные",["Sort by"]="Сортировка",["Time"]="Время",["Ascending"]="По возрастанию",["Descending"]="По убыванию",
     ["Physical menu failed; returned to 2D"]="Не удалось открыть физическое меню — возвращено обычное",["Menu UI was removed; reload script"]="Интерфейс удалён игрой — перезапусти скрипт",
@@ -810,6 +812,7 @@ local skyProperties={"SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","Sky
 local activeSky
 local skyRecoveryData
 local customSkyLoaded=false
+local shaderOwnsSky=function() return false end
 local beforeSkyChange=function() end
 local onCustomSkyApplied=function() end
 local onSkyRestored=function() end
@@ -836,15 +839,14 @@ local function clearHaze(enabled)
     end
 end
 local function ensureSky()
-    beforeSkyChange()
-    if activeSky and activeSky.Parent==Lighting then return activeSky end
+    if activeSky and (activeSky.Parent==Lighting or shaderOwnsSky()) then return activeSky end
     if activeSky then activeSky:Destroy() end
     activeSky=sourceSky and sourceSky:Clone() or Instance.new("Sky")
     activeSky.Name="PrimeVisualsSky"
     for _,o in ipairs(originalSkies) do
         if o.Parent==Lighting then o.Parent=nil end
     end
-    activeSky.Parent=Lighting
+    if not shaderOwnsSky() then activeSky.Parent=Lighting end
     return activeSky
 end
 local function restoreSky()
@@ -876,7 +878,7 @@ local knownSkyboxes={
 }
 local importedProperties={"CelestialBodiesShown","SunAngularSize","MoonAngularSize","StarCount","SunTextureId","MoonTextureId"}
 local function rememberSky()
-    if not activeSky or activeSky.Parent~=Lighting then return end
+    if not activeSky or (activeSky.Parent~=Lighting and not shaderOwnsSky()) then return end
     if customSkyLoaded and skyRecoveryData then
         skyRecoveryData.SunAngularSize=activeSky.SunAngularSize
         skyRecoveryData.CelestialBodiesShown=activeSky.CelestialBodiesShown
@@ -946,6 +948,7 @@ local function applyCustomSky(modelId)
         if not data then skyFeedback(message,true) return end
         knownSkyboxes[id]=data
         local ok,err=pcall(function()
+            beforeSkyChange()
             local sky=ensureSky()
             skyRecoveryData=nil
             for property,value in pairs(data) do sky[property]=value end
@@ -1680,6 +1683,7 @@ local function buildVisualSystems()
     local function applySkyData(data)
         if data.AssetId then applyCustomSky(tostring(data.AssetId)) return end
         skyLoadGeneration=skyLoadGeneration+1 skyLoadBusy=false
+        beforeSkyChange()
         local sky=ensureSky() skyRecoveryData=nil
         for property,value in pairs(data) do sky[property]=value end
         customSkyLoaded=true onCustomSkyApplied(data) rememberSky()
@@ -1699,7 +1703,7 @@ local function buildVisualSystems()
         ApplySky=applySkyData,
     })
     maintenance.Sky=function()
-        if activeSky and skyRecoveryData and not (visualExpansion and visualExpansion.PresetHasSky and visualExpansion.PresetHasSky()) then
+        if activeSky and skyRecoveryData and not shaderOwnsSky() then
             local sky=ensureSky()
             for key,value in pairs(skyRecoveryData) do if sky[key]~=value then sky[key]=value end end
         end
@@ -1768,19 +1772,22 @@ local function buildVisualSystems()
             if cloud and cloud.Parent then patch("clouds",cloud,"Color",value) end
         end)
         maintenance.Clouds=function() if controls.skyClouds then updateClouds(true) end end
+        shaderOwnsSky=function() return visualExpansion and visualExpansion.PresetOwnsSky and visualExpansion.PresetOwnsSky() or false end
         beforeSkyChange=function()
-            if visualExpansion and visualExpansion.PresetHasSky and visualExpansion.PresetHasSky() then setters.visualPresetEnabled(false,true) end
+            if visualExpansion and visualExpansion.SuspendSky then visualExpansion.SuspendSky() end
         end
         onCustomSkyApplied=function(data)
             setters.skySun(math.clamp(tonumber(data.SunAngularSize) or 21,0,60),false)
             setters.skySunVisible(false,true)
             setters.skyClouds(false,true)
+            if visualExpansion and visualExpansion.RefreshSky then visualExpansion.RefreshSky() end
         end
         onSkyRestored=function()
             if not alive then return end
             setters.skyClouds(false,true)
             setters.skySun(sourceSky and sourceSky.SunAngularSize or 21,false)
             setters.skySunVisible(originalSunVisible,false)
+            if not closing and visualExpansion and visualExpansion.RefreshSky then visualExpansion.RefreshSky() end
         end
     end
     -- PARTICLES
@@ -2946,6 +2953,7 @@ local function buildVisualSystems()
                 end
             end,
             GetSky=ensureSky,
+            ShouldUsePresetSky=function(hasSky) return not customSkyLoaded or (hasSky and controls.shaderSkyMode=="Shader sky first") end,
             ApplySky=applySkyData,
             GetAccent=function() return Library.Scheme.AccentColor end,
             GetScheme=function() return Library.Scheme end,
@@ -3511,6 +3519,7 @@ local function buildVisualSystems()
             restoringProfile=true
             -- Restore resolved sky before applying saved sun/cloud choices, without a network fetch.
             if profile.sky then
+                beforeSkyChange()
                 local sky=ensureSky()
                 skyRecoveryData=nil
                 for _,keys in ipairs({skyProperties,importedProperties}) do

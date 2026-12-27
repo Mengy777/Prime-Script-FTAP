@@ -620,6 +620,27 @@ return function(c)
     local importedNames={} for name in pairs(catalog) do importedNames[#importedNames+1]=name end table.sort(importedNames)
     for _,name in ipairs(importedNames) do presetNames[#presetNames+1]=name end
     local presetObjects={} local appliedPreset local appliedAccent
+    local presetSky,shaderSkyActive=nil,false
+    local function suspendSky()
+        if presetSky then destroy(presetSky) presetSky=nil end
+        unpatch("visualPresetSky")
+        shaderSkyActive=false
+    end
+    local function refreshSky()
+        suspendSky()
+        local data=presets[v.visualPreset]
+        if not v.visualPresetEnabled or not data or not c.ShouldUsePresetSky(data.sky~=nil) then return end
+        if not data.sky and data.source~="Silent Target" then return end
+        shaderSkyActive=true
+        for _,o in ipairs(L:GetChildren()) do
+            if o:IsA("Sky") then patch("visualPresetSky",o,"Parent",nil) end
+        end
+        if data.sky then
+            local props={Name="PV_PresetSky"}
+            for key,value in pairs(data.sky) do props[key]=value end
+            presetSky=create("Sky",props,L)
+        end
+    end
     local function updateAccent()
         if appliedPreset~="Fosfor / Adaptive Map" then return end
         local accent=c.GetAccent and c.GetAccent() or rgb(168,85,247)
@@ -630,6 +651,7 @@ return function(c)
         for _,o in ipairs(presetObjects) do if o:IsA("ColorCorrectionEffect") then o.TintColor=rgb(255,255,255):Lerp(accent,.45) end end
     end
     local function updatePreset()
+        suspendSky()
         if shaderBrowser then shaderBrowser:Refresh() end
         for _,o in ipairs(presetObjects) do destroy(o) end presetObjects={} appliedPreset=nil appliedAccent=nil unpatch("visualPreset")
         if not v.visualPresetEnabled then return end
@@ -642,7 +664,7 @@ return function(c)
                 elseif o:IsA("Atmosphere") then
                     if data.source then patch("visualPreset",o,"Parent",nil)
                     else patch("visualPreset",o,"Density",0) patch("visualPreset",o,"Haze",0) patch("visualPreset",o,"Glare",0) end
-                elseif data.source=="Silent Target" and not data.sky and o:IsA("Sky") then patch("visualPreset",o,"Parent",nil) end
+                end
             end
         end
         if data.clouds then
@@ -657,11 +679,7 @@ return function(c)
             local props={} for k,value in pairs(e[2]) do props[k]=value end props.Name="PV_Preset_"..i
             presetObjects[#presetObjects+1]=create(e[1],props,L)
         end
-        if data.sky then
-            local s=create("Sky",{Name="PV_PresetSky"},L) for k,value in pairs(data.sky) do s[k]=value end presetObjects[#presetObjects+1]=s
-            -- Never parent two competing Sky instances. Restore exact original parents on exit.
-            for _,o in ipairs(L:GetChildren()) do if o:IsA("Sky") and o~=s then patch("visualPreset",o,"Parent",nil) end end
-        end
+        refreshSky()
         appliedPreset=v.visualPreset
         updateAccent()
     end
@@ -687,6 +705,7 @@ return function(c)
         choice(g,"shaderCollection","Collection",{"All collections","Prime Visuals","Mercury","SAVITAR","Fosfor","Eris","Silent Target"},"All collections",filterPresets)
         choice(g,"visualPreset","Preset",presetNames,"Pale Frost",function() filterPresets() updatePreset() end)
         filterPresets()
+        choice(g,"shaderSkyMode","Shader sky priority",{"Custom sky first","Shader sky first"},"Custom sky first",refreshSky)
         for _,key in ipairs({"shaderCollection","visualPreset"}) do c.Widgets[key]:SetVisible(false) end
         shaderWindow=c.LoadModule("WraithCatalogUI")({Make=create,Page=c.ShadersPage,MenuOpen=c.MenuOpen,
             IsPageActive=c.IsShadersActive,Translate=c.Translate})
@@ -980,6 +999,7 @@ return function(c)
                 for _,o in ipairs(parts) do unpatch("deathDust",o) end dusted[char]=nil
             end end
             if appliedPreset then
+                if shaderSkyActive and presetSky and not presetSky.Parent then refreshSky() end
                 updateAccent()
                 for _,o in ipairs(presetObjects) do if not o.Parent then updatePreset() break end end
             end
@@ -1007,9 +1027,11 @@ return function(c)
         if bound then R:UnbindFromRenderStep("PrimeVisualsCinematicCamera") end
         for con in pairs(links) do con:Disconnect() end links={}
         for o in pairs(objects) do pcall(function() o:Destroy() end) end objects={}
+        suspendSky()
         for _,name in ipairs({"visualPreset","fullbright","revealInvisible","deathDust","freeCamera","freeBody","freeToyMenu","oceanAppearance","oceanColor","bodyAppearance","bodyAccessories","bodyFace","blackholeSprite"}) do unpatch(name) end
     end
-    return {Destroy=function() teardown() end,PresetHasSky=function()
+    return {Destroy=function() teardown() end,SuspendSky=suspendSky,RefreshSky=refreshSky,
+    PresetOwnsSky=function() return shaderSkyActive end,PresetHasSky=function()
         local data=presets[v.visualPreset]
         return v.visualPresetEnabled and data and (data.sky~=nil or data.source=="Silent Target")
     end}

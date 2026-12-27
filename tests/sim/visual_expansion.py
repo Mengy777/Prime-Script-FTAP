@@ -319,7 +319,7 @@ TEST_OPTIONS.collectionSky:SetValue('Crimson')TEST_ACTIONS['Apply selected skybo
 assert(FIND('PrimeVisualsSky',TEST_SERVICES.Lighting).SkyboxBk:find('401664839',1,true))
 TEST_OPTIONS.visualPreset:SetValue('Tokyowami')TEST_OPTIONS.visualPresetEnabled:SetValue(true)
 TEST_ACTIONS['Apply selected skybox']()
-assert(not TEST_OPTIONS.visualPresetEnabled.Value and not FIND('PV_PresetSky',TEST_SERVICES.Lighting))
+assert(TEST_OPTIONS.visualPresetEnabled.Value and not FIND('PV_PresetSky',TEST_SERVICES.Lighting))
 local count=0 for _,o in ipairs(TEST_SERVICES.Lighting:GetChildren())do if o:IsA('Sky')then count=count+1 end end
 assert(count==1,'sky apply left competing Sky instances after preset')
 

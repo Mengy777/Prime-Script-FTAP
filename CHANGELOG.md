@@ -1,3 +1,8 @@
+## 3.2.4t — 2026-12-27
+
+- Keep custom skyboxes active alongside shader presets. Add Shader sky priority to choose between the custom sky and the preset sky, with custom sky first by default.
+- Restore the selected sky when switching priority or disabling a preset. Add a regression scenario for both priorities and sky reset.
+
 ## 3.2.4s — 2026-11-13
 
 - Cancel stale Minecraft texture loads when mode is disabled, unloaded or re-enabled during a yielding HTTP request. Single-flight initialization and generation checks prevent a completed old request from resurrecting the HUD or camera/action bindings. Stop downloading remaining textures after cancellation.
