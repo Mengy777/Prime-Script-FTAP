@@ -50,8 +50,42 @@ return function(c)
   if not inputWarned then inputWarned=true c.Notify(c.Translate("Minecraft grab input is unavailable in this executor."))end return false
  end
  local selection local data local images local hearts={} local previousHealth
+ local loadingScreen,loadBar,loadLabel
+ local function closeLoading()
+  if loadingScreen then loadingScreen:Destroy()loadingScreen=nil loadBar=nil loadLabel=nil end
+ end
+ local function showLoading()
+  closeLoading()
+  loadingScreen=c.Make("ScreenGui",{Name="MinecraftLoading",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=100},c.PlayerGui)
+  local bg=c.Make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(64,43,29),BorderSizePixel=0},loadingScreen)
+  -- Deterministic pixel blocks keep the loading background independent of downloaded assets.
+  for y=0,11 do for x=0,17 do
+   local shade=({-10,-5,0,5,10})[((x*17+y*31+x*y*7)%5)+1]
+   c.Make("Frame",{Position=UDim2.fromScale(x/18,y/12),Size=UDim2.fromScale(1/18+.001,1/12+.001),
+    BackgroundColor3=Color3.fromRGB(77+shade,55+shade,38+shade),BorderSizePixel=0},bg)
+  end end
+  local panel=c.Make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
+   Size=UDim2.new(.72,0,0,106),BackgroundColor3=Color3.fromRGB(36,31,27),BorderSizePixel=3,BorderColor3=Color3.fromRGB(22,19,16)},bg)
+  c.Make("UISizeConstraint",{MaxSize=Vector2.new(440,106),MinSize=Vector2.new(180,106)},panel)
+  c.Make("TextLabel",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(1,-16,0,30),BackgroundTransparency=1,
+   Font=Enum.Font.Code,TextSize=22,TextColor3=Color3.fromRGB(245,245,245),Text="MINECRAFT"},panel)
+  loadLabel=c.Make("TextLabel",{Position=UDim2.fromOffset(8,39),Size=UDim2.new(1,-16,0,20),BackgroundTransparency=1,
+   Font=Enum.Font.Code,TextSize=14,TextColor3=Color3.fromRGB(210,210,210),Text="Loading... 0%"},panel)
+  local track=c.Make("Frame",{Position=UDim2.new(0,12,1,-29),Size=UDim2.new(1,-24,0,15),
+   BackgroundColor3=Color3.fromRGB(16,16,16),BorderSizePixel=0},panel)
+  loadBar=c.Make("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(0,0,1,-4),
+   BackgroundColor3=Color3.fromRGB(100,183,58),BorderSizePixel=0},track)
+ end
+ local function loadingProgress(fraction)
+  if loadBar and loadLabel then
+   local percent=math.floor(math.clamp(fraction,0,1)*100)
+   loadBar.Size=UDim2.new(percent/100,-4*percent/100,1,-4)
+   loadLabel.Text="Loading... "..percent.."%"
+  end
+ end
  local function clear()
   generation=generation+1
+  closeLoading()
   c.Job("Minecraft presentation")
   c.Job("Minecraft native hit")
   pendingHit=nil hitQueue={}hitNotice=false
@@ -76,6 +110,8 @@ return function(c)
   for _,path in ipairs({"PrimeVisuals","PrimeVisuals/Assets","PrimeVisuals/Assets/Minecraft"})do if not isfolder(path)then makefolder(path)end end
   local loaded={}
   local version=c.MinecraftAssetRoot:match("tags/v([^/]+)/") or "test"
+  local count,total=0,0
+  for _ in pairs(data.Files)do total=total+1 end
   for key,file in pairs(data.Files)do
    if dead or not v.minecraftEnabled or token~=generation then return false end
    local path="PrimeVisuals/Assets/Minecraft/"..version.."-"..file.Name
@@ -89,6 +125,7 @@ return function(c)
    end
    local uri=getAsset(path)assert(type(uri)=="string"and #uri>0,"Minecraft local image failed: "..file.Name)
    loaded[key]=uri
+   count=count+1 loadingProgress(count/math.max(total,1)*.9)
   end
   images=loaded
   return true
@@ -238,10 +275,12 @@ return function(c)
   end
   if loading then return end
   local token=generation
-  loading=true local ok,ready=pcall(loadImages,token)loading=false
+  loading=true
+  if not screen then showLoading() task.wait() end
+  local ok,ready=pcall(loadImages,token)loading=false
   if dead or not v.minecraftEnabled then return end
   if token~=generation then update()return end
-  if not ok then error(ready,0)end
+  if not ok then closeLoading() error(ready,0)end
   if not ready then return end
   local wasThird=v.camThird==true
   if c.Setters.camThird then c.Setters.camThird(false,true)end
@@ -250,6 +289,8 @@ return function(c)
   c.Patch("minecraftCamera",me,"CameraMaxZoomDistance",.5)
   if screen then return end
   local scale=build()
+  loadingProgress(1)
+  if loadingScreen then task.defer(closeLoading)end
   c.Job("Minecraft native hit",c.Run.Heartbeat,function(dt)
    local delta=math.min(dt,.2)
    for _,queued in ipairs(hitQueue)do queued.age=queued.age+delta end

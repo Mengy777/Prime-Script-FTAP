@@ -1,3 +1,7 @@
+## 3.2.4x — 2026-12-27
+
+- Add a pixel-style loading screen with texture progress when enabling Minecraft mode.
+
 ## 3.2.4w — 2026-12-27
 
 - Align the compact skybox priority button to the bottom left of the shader cards.
