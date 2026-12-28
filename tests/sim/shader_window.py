@@ -12,6 +12,15 @@ assert(not find('PV_WraithCatalog') and not TEST_ACTIONS['Open shader catalog'],
 assert(TEST_TAB_OBJECTS.View.Sides[1].Visible~=false,'other tabs changed')
 TEST_LIBRARY:Toggle(true) TEST_TAB_OBJECTS.Shaders:Show()
 assert(TEST_LIBRARY.ActiveTab==TEST_TAB_OBJECTS.Shaders)
+local priority=assert(page:FindFirstChild('SkyPriorityLabel'))
+local custom=assert(page:FindFirstChild('SkyPriority1'))
+local shader=assert(page:FindFirstChild('SkyPriority2'))
+assert(priority.Visible and custom.Visible and shader.Visible and not TEST_OPTIONS.shaderSkyMode.Visible,
+ 'sky priority controls are hidden in shader page')
+shader.Activated:Fire()
+assert(TEST_OPTIONS.shaderSkyMode.Value=='Shader sky first','visible shader priority button did not apply')
+custom.Activated:Fire()
+assert(TEST_OPTIONS.shaderSkyMode.Value=='Custom sky first','visible custom priority button did not apply')
 for _,o in ipairs(page:GetDescendants()) do
  if o:IsA('TextLabel') or o:IsA('TextButton') or o:IsA('TextBox') then
   assert(o.Font~=Enum.Font.BuilderSans and o.Font~=Enum.Font.BuilderSansBold,'old catalog font remains')

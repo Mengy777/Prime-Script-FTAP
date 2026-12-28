@@ -1,3 +1,8 @@
+## 3.2.4u — 2026-12-27
+
+- Render the rainbow Prime Visuals wordmark and underline immediately in the local loading screen, before any module downloads.
+- Show skybox priority directly at the top of the Shaders page with two working selection buttons.
+
 ## 3.2.4t — 2026-12-27
 
 - Keep custom skyboxes active alongside shader presets. Add Shader sky priority to choose between the custom sky and the preset sky, with custom sky first by default.

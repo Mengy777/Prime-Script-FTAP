@@ -1,5 +1,5 @@
 -- Prime Visuals | FTAP visual customization
-local VERSION="3.2.4t"
+local VERSION="3.2.4u"
 local vortexLaunching=false
 local lastProfileBeforeLoad
 local sessionStarted=os.clock()
@@ -116,7 +116,22 @@ for i=0,28 do
 end
 omegaSegment(.246,.598,.31,.78)omegaSegment(.31,.78,.13,.78)
 omegaSegment(.754,.598,.69,.78)omegaSegment(.69,.78,.87,.78)
-local introTitle=bootMake("TextLabel",{Name="LoadingBrand",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,62),Size=UDim2.fromOffset(280,30),Text="Prime Visuals",Font=Enum.Font.Arcade,TextSize=24,TextColor3=Color3.new(1,1,1)},card)
+-- Build the wordmark locally before the first frame or any module download.
+local brandText,brandLetters="Prime Visuals",{}
+for i=1,#brandText do
+    local color=Color3.fromHSV((i-1)/math.max(1,#brandText-1)*.82,.63,1)
+    brandLetters[i]=string.format('<font color="rgb(%d,%d,%d)">%s</font>',math.floor(color.R*255),math.floor(color.G*255),math.floor(color.B*255),brandText:sub(i,i))
+end
+local brandWidth=math.ceil(#brandText*24*.63)+2
+pcall(function()
+    local bounds=game:GetService("TextService"):GetTextSize(brandText,24,Enum.Font.Arcade,Vector2.new(1000,100))
+    brandWidth=math.ceil(bounds.X)+2
+end)
+local introTitle=bootMake("TextLabel",{Name="LoadingBrand",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,62),Size=UDim2.fromOffset(brandWidth,30),RichText=true,TextWrapped=false,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,Text=table.concat(brandLetters),Font=Enum.Font.Arcade,TextSize=24,TextColor3=Color3.fromHSV(0,.63,1)},card)
+local brandUnderline=bootMake("Frame",{Name="RainbowUnderline",BorderSizePixel=0,BackgroundColor3=Color3.new(1,1,1),Position=UDim2.new(0,0,.5,15),Size=UDim2.new(1,0,0,1)},introTitle)
+local brandStops={}
+for i=0,6 do brandStops[#brandStops+1]=ColorSequenceKeypoint.new(i/6,Color3.fromHSV(i/6,.75,1))end
+bootMake("UIGradient",{Color=ColorSequence.new(brandStops)},brandUnderline)
 local introStatus=bootMake("TextLabel",{Name="LoadingStatus",BackgroundTransparency=1,Size=UDim2.new(1,0,0,22),Position=UDim2.fromOffset(0,108),Text="Загрузка",Font=Enum.Font.BuilderSans,TextSize=14,TextColor3=Color3.new(1,1,1)},card)
 local track=bootMake("Frame",{BackgroundColor3=Color3.fromRGB(22,22,22),BorderSizePixel=0,Position=UDim2.new(.1,0,0,150),Size=UDim2.new(.8,0,0,2)},card)
 local fill=bootMake("Frame",{BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Size=UDim2.fromScale(0,1)},track)
@@ -759,11 +774,6 @@ local black=Color3.fromRGB(9,9,11)
 local Library=loadUIModule("Library")
 if type(Library)=="table" then startup.Library=Library end
 assert(type(Library)=="table" and type(Library.CreateWindow)=="function","Obsidian returned an invalid library")
--- Wordmark styling does not replace/rebuild the already animated bootstrap Omega.
-local branded,brandError=pcall(function()
-    loadUIModule("Wordmark")({Make=bootMake}):Apply(introTitle,24,360)
-end)
-if not branded then warn("Prime Visuals loader branding: "..tostring(brandError))end
 Library.ForceCheckbox=true
 Library.WindowEntranceEnabled=true
 Library.TabTransitionInfo=TweenInfo.new(0.16,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)

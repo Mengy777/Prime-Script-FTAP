@@ -705,10 +705,14 @@ return function(c)
         choice(g,"shaderCollection","Collection",{"All collections","Prime Visuals","Mercury","SAVITAR","Fosfor","Eris","Silent Target"},"All collections",filterPresets)
         choice(g,"visualPreset","Preset",presetNames,"Pale Frost",function() filterPresets() updatePreset() end)
         filterPresets()
-        choice(g,"shaderSkyMode","Shader sky priority",{"Custom sky first","Shader sky first"},"Custom sky first",refreshSky)
-        for _,key in ipairs({"shaderCollection","visualPreset"}) do c.Widgets[key]:SetVisible(false) end
+        choice(g,"shaderSkyMode","Shader sky priority",{"Custom sky first","Shader sky first"},"Custom sky first",function()
+            refreshSky()
+            if shaderWindow then shaderWindow:Refresh() end
+        end)
+        for _,key in ipairs({"shaderCollection","visualPreset","shaderSkyMode"}) do c.Widgets[key]:SetVisible(false) end
         shaderWindow=c.LoadModule("WraithCatalogUI")({Make=create,Page=c.ShadersPage,MenuOpen=c.MenuOpen,
-            IsPageActive=c.IsShadersActive,Translate=c.Translate})
+            IsPageActive=c.IsShadersActive,Translate=c.Translate,Connect=connect,
+            GetSkyMode=function() return v.shaderSkyMode end,SetSkyMode=function(mode) c.Setters.shaderSkyMode(mode,true) end})
         shaderBrowser=c.LoadModule("ShaderBrowser")({Library=c.Library,Group=g,Make=create,Connect=connect,Controls=v,Setters=c.Setters,
             Host=shaderWindow.Host,Sidebar=shaderWindow.Sidebar,Thematic=true,Language=c.Language,GetDPIScale=c.GetDPIScale,Names=presetNames,Presets=presets,Translate=c.Translate,
             GetScheme=function()return {MainColor=rgb(22,23,28),OutlineColor=rgb(40,42,49),FontColor=rgb(232,234,240),AccentColor=c.GetAccent()}end,
