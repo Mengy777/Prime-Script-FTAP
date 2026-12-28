@@ -61,7 +61,7 @@ return function(c)
     local status=make("TextLabel",{Name="ShaderCount",BackgroundTransparency=1,Position=UDim2.fromOffset(0,listTop-25),
         Size=UDim2.new(1,0,0,18),Font=Enum.Font.Gotham,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left},root)
     local scroll=make("ScrollingFrame",{Name="ShaderCards",BackgroundTransparency=1,BorderSizePixel=0,
-        Position=UDim2.fromOffset(0,listTop),Size=UDim2.new(1,0,1,-listTop-40),CanvasSize=UDim2.new(),
+        Position=UDim2.fromOffset(0,listTop),Size=UDim2.new(1,0,1,-listTop-62),CanvasSize=UDim2.new(),
         AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=4,Active=true},root)
     local content=make("Frame",{Name="Cards",BackgroundTransparency=1,Size=UDim2.new(1,-7,0,0),AutomaticSize=Enum.AutomaticSize.Y},scroll)
     make("UIPadding",{PaddingLeft=UDim.new(0,1),PaddingRight=UDim.new(0,1),PaddingTop=UDim.new(0,1),PaddingBottom=UDim.new(0,1)},content)
@@ -83,6 +83,15 @@ return function(c)
     local power=make("TextButton",{Name="ShaderPower",Text="",Position=UDim2.new(.25,2,1,-32),Size=UDim2.new(.5,-4,0,30),BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=12},root)
     local nextButton=make("TextButton",{Name="NextShader",Text="→",Position=UDim2.new(.75,4,1,-32),Size=UDim2.new(.25,-4,0,30),BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=21},root)
     for _,button in ipairs({previous,power,nextButton}) do make("UICorner",{CornerRadius=UDim.new(0,5)},button) end
+    local skyPriority=make("TextButton",{Name="SkyPriority",Text="",Position=UDim2.new(.5,-56,1,-56),
+        Size=UDim2.fromOffset(112,22),BorderSizePixel=0,AutoButtonColor=false,Font=Enum.Font.Gotham,TextSize=11},root)
+    make("UICorner",{CornerRadius=UDim.new(0,4)},skyPriority)
+    local skyStroke=make("UIStroke",{Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Transparency=.85},skyPriority)
+    click(skyPriority,function()
+        local mode=c.Controls.shaderSkyMode=="Shader sky first" and "Custom sky first" or "Shader sky first"
+        c.Setters.shaderSkyMode(mode,true)
+        api:Refresh(true)
+    end)
     local function select(name)
         c.Setters.visualPreset(name,true)
         if not c.Controls.visualPresetEnabled then c.Setters.visualPresetEnabled(true,true) end
@@ -174,7 +183,7 @@ return function(c)
         local font=white
         local collection=c.Thematic and api.Category or c.Controls.shaderCollection or "All collections"
         local query=fold(search.Text):match("^%s*(.-)%s*$")
-        local key=table.concat({collection,query,tostring(c.Controls.visualPreset),tostring(c.Controls.visualPresetEnabled),tostring(accent),tostring(bg),tostring(font),tostring(outline),tr("Search shaders..."),api.Sort,tostring(api.Descending),language()},"|")
+        local key=table.concat({collection,query,tostring(c.Controls.visualPreset),tostring(c.Controls.visualPresetEnabled),tostring(c.Controls.shaderSkyMode),tostring(accent),tostring(bg),tostring(font),tostring(outline),tr("Search shaders..."),api.Sort,tostring(api.Descending),language()},"|")
         if not force and key==lastKey then return end
         local filterChanged=api.Collection~=collection or api.Query~=query or api.LastSort~=api.Sort or api.LastDescending~=api.Descending
         lastKey=key api.Collection=collection api.Query=query api.LastSort=api.Sort api.LastDescending=api.Descending
@@ -219,6 +228,8 @@ return function(c)
         end
         clear.Visible=query~="" clear.TextColor3=font
         for _,button in ipairs({previous,power,nextButton}) do animate(button,{BackgroundColor3=bg,TextColor3=font}) end
+        skyPriority.Text=tr(c.Controls.shaderSkyMode=="Shader sky first" and "Sky: shader" or "Sky: custom")
+        skyPriority.BackgroundColor3=bg skyPriority.TextColor3=font skyStroke.Color=outline
         power.Text=tr(c.Controls.visualPresetEnabled and "Disable" or "Enable")
         status.Text=tostring(count).." / "..tostring(#cards).."  ·  "..tr(collection) status.TextColor3=font status.Visible=false
         empty.Text=tr("No shaders found") empty.Visible=count==0 empty.TextColor3=font

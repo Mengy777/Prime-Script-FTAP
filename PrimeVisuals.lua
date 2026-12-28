@@ -1,5 +1,5 @@
 -- Prime Visuals | FTAP visual customization
-local VERSION="3.2.4u"
+local VERSION="3.2.4v"
 local vortexLaunching=false
 local lastProfileBeforeLoad
 local sessionStarted=os.clock()
@@ -353,6 +353,7 @@ local ru={
     ["Scene presets"]="Каталог шейдеров",
     ["Shader sky priority"]="Приоритет скайбокса",["Custom sky first"]="Свой скайбокс",
     ["Shader sky first"]="Скайбокс шейдера",
+    ["Sky: custom"]="Небо: своё",["Sky: shader"]="Небо: шейдер",
     ["Collection"]="Коллекция",["All collections"]="Все коллекции",
     ["All shaders"]="Все шейдеры",["Daylight"]="Дневные",["Night"]="Ночные",["Warm"]="Тёплые",["Cool"]="Холодные",["Foggy"]="Туман",["Monochrome"]="Монохром",["Vivid"]="Насыщенные",["Sort by"]="Сортировка",["Time"]="Время",["Ascending"]="По возрастанию",["Descending"]="По убыванию",
     ["Physical menu failed; returned to 2D"]="Не удалось открыть физическое меню — возвращено обычное",["Menu UI was removed; reload script"]="Интерфейс удалён игрой — перезапусти скрипт",

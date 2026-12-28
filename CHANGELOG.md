@@ -1,3 +1,7 @@
+## 3.2.4v — 2026-12-27
+
+- Move skybox priority to one compact monochrome button below the shader cards. Click to switch between custom and shader sky.
+
 ## 3.2.4u — 2026-12-27
 
 - Render the rainbow Prime Visuals wordmark and underline immediately in the local loading screen, before any module downloads.
