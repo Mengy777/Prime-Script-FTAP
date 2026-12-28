@@ -15,7 +15,8 @@ assert(TEST_LIBRARY.ActiveTab==TEST_TAB_OBJECTS.Shaders)
 local priority=assert(page:FindFirstChild('SkyPriority',true))
 assert(priority.Visible and not TEST_OPTIONS.shaderSkyMode.Visible and not page:FindFirstChild('SkyPriorityLabel',true))
 assert(priority.Size.X.Offset==112 and priority.Size.Y.Offset==22 and priority.Position.Y.Scale==1
- and priority.Position.Y.Offset<0,'sky priority is not compact at the bottom')
+ and priority.Position.Y.Offset<0 and priority.Position.X.Scale==0 and priority.Position.X.Offset==0,
+ 'sky priority is not compact at the bottom left')
 priority.Activated:Fire()
 assert(TEST_OPTIONS.shaderSkyMode.Value=='Shader sky first','compact shader priority button did not apply')
 priority.Activated:Fire()

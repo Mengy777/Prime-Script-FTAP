@@ -83,7 +83,7 @@ return function(c)
     local power=make("TextButton",{Name="ShaderPower",Text="",Position=UDim2.new(.25,2,1,-32),Size=UDim2.new(.5,-4,0,30),BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=12},root)
     local nextButton=make("TextButton",{Name="NextShader",Text="→",Position=UDim2.new(.75,4,1,-32),Size=UDim2.new(.25,-4,0,30),BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=21},root)
     for _,button in ipairs({previous,power,nextButton}) do make("UICorner",{CornerRadius=UDim.new(0,5)},button) end
-    local skyPriority=make("TextButton",{Name="SkyPriority",Text="",Position=UDim2.new(.5,-56,1,-56),
+    local skyPriority=make("TextButton",{Name="SkyPriority",Text="",Position=UDim2.new(0,0,1,-56),
         Size=UDim2.fromOffset(112,22),BorderSizePixel=0,AutoButtonColor=false,Font=Enum.Font.Gotham,TextSize=11},root)
     make("UICorner",{CornerRadius=UDim.new(0,4)},skyPriority)
     local skyStroke=make("UIStroke",{Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Transparency=.85},skyPriority)

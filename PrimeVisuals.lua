@@ -1,5 +1,5 @@
 -- Prime Visuals | FTAP visual customization
-local VERSION="3.2.4v"
+local VERSION="3.2.4w"
 local vortexLaunching=false
 local lastProfileBeforeLoad
 local sessionStarted=os.clock()
