@@ -1,3 +1,15 @@
+## 3.2.4y — Rocket camera
+
+Pending live FTAP verification. Stable IDs are `rocketFollowEnabled`, `rocketCameraView`, `rocketCameraDistance` and its generated toggle binding.
+
+1. In Favorites enable Follow rocket, spawn your BombMissile and check that foreign rockets are ignored.
+2. Spawn another own rocket and check that the camera switches to the new one within half a second.
+3. Switch between first-person and third-person views. Adjust follow distance from 3 to 40.
+4. Remove the latest rocket while leaving an older one. The camera should return to the character and wait for a new spawn.
+5. Check camera restoration on toggle off, death, camera replacement, selection of another camera mode and unload.
+
+Compilation and deterministic camera simulations cover selection and lifecycle. Real FTAP model hierarchy, spawn order before script startup, orientation and visual framing remain unverified. Existing rockets at startup use their container enumeration order. Newly observed spawns use an event sequence.
+
 ## 3.2.4b — Shaders category
 
 1. New sun icon after Graphics: tooltip Шейдеры/Shaders follows language.

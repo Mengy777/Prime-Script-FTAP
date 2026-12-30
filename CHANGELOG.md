@@ -1,3 +1,8 @@
+## 3.2.4y — 2026-12-27
+
+- Add a separate Rocket camera toggle under Favorites for the latest own BombMissile spawn, with first-person and third-person views and adjustable follow distance.
+- Restore the camera when the rocket disappears, the player respawns, another camera mode takes over or the script unloads. New own spawns replace the followed rocket. Rocket physics remain untouched.
+
 ## 3.2.4x — 2026-12-27
 
 - Add a pixel-style loading screen with texture progress when enabling Minecraft mode.

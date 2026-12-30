@@ -15,6 +15,7 @@ return function(c)
         ColorOwners=c.ColorOwners,Panel=panel,Action=c.Action,TrackCleanup=c.TrackCleanup})
     local inputOverlay=c.LoadModule("InputOverlay")(c)
     local minecraft={Destroy=function()end}
+    local rocketCamera={Destroy=function()end}
     local dead=false
     local shaderBrowser,shaderWindow
     local objects,links={},{}
@@ -25,12 +26,14 @@ return function(c)
         mapAppearance:Destroy()
         inputOverlay:Destroy()
         minecraft:Destroy()
+        rocketCamera:Destroy()
         for con in pairs(links) do pcall(function() con:Disconnect() end) end
         for o in pairs(objects) do pcall(function() o:Destroy() end) end
         pcall(function() R:UnbindFromRenderStep("PrimeVisualsCinematicCamera") end)
     end
     c.TrackCleanup(function() teardown() end)
     minecraft=c.LoadModule("MinecraftMode")(c)
+    rocketCamera=c.LoadModule("RocketCamera")(c)
     local function create(class,props,parent)
         local o=make(class,props,parent) objects[o]=true return o
     end
@@ -897,6 +900,7 @@ return function(c)
         for camera,data in pairs(spectated) do pcall(function() camera.CameraType=data.type camera.CameraSubject=humanoid(me) or data.subject end) end spectated={}
     end
     local function updateCamera(dt)
+        if v.rocketFollowEnabled then rocketCamera:Update(dt) return end
         local camera=W.CurrentCamera
         if not camera then return end
         if v.freeCameraEnabled then
@@ -947,13 +951,13 @@ return function(c)
     do
         local g=group("Camera","Freecam",2)
         toggle(g,"freeCameraEnabled","Free camera",false,function(on)
-            if on then if v.spectateEnabled then c.Setters.spectateEnabled(false,true) end startFree() else endFree() end
+            if on then if v.rocketFollowEnabled then c.Setters.rocketFollowEnabled(false,true) end if v.spectateEnabled then c.Setters.spectateEnabled(false,true) end startFree() else endFree() end
         end)
         slider(panel("freeCameraEnabled"),"freeCameraSpeed","Speed",10,600,80,1,function() end)
         panel("freeCameraEnabled"):AddLabel("Wheel: speed")
         g=group("Camera","Cinematic camera",2)
         toggle(g,"spectateEnabled","Spectate player",false,function(on)
-            if on then if v.freeCameraEnabled then c.Setters.freeCameraEnabled(false,true) end else stopSpectate() end
+            if on then if v.rocketFollowEnabled then c.Setters.rocketFollowEnabled(false,true) end if v.freeCameraEnabled then c.Setters.freeCameraEnabled(false,true) end else stopSpectate() end
         end)
         c.PlayerPicker(panel("spectateEnabled"),"spectateTarget","Player","",function() stopSpectate() end)
     end
@@ -1011,7 +1015,7 @@ return function(c)
     local bound=false
     if R.BindToRenderStep then
         R:BindToRenderStep("PrimeVisualsCinematicCamera",Enum.RenderPriority.Camera.Value+1,function(dt)
-            if not dead and (v.freeCameraEnabled or v.spectateEnabled or free.active or next(spectated)) then
+            if not dead and (v.rocketFollowEnabled or v.freeCameraEnabled or v.spectateEnabled or free.active or next(spectated)) then
                 local ok,message=pcall(updateCamera,dt) if not ok then c.WarnOnce("Cinematic camera",message) end
             end
         end) bound=true
@@ -1023,6 +1027,7 @@ return function(c)
         mapAppearance:Destroy()
         inputOverlay:Destroy()
         minecraft:Destroy()
+        rocketCamera:Destroy()
         endFree() stopSpectate()
         if bound then R:UnbindFromRenderStep("PrimeVisualsCinematicCamera") end
         for con in pairs(links) do con:Disconnect() end links={}

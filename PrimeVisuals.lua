@@ -1,5 +1,5 @@
 -- Prime Visuals | FTAP visual customization
-local VERSION="3.2.4x"
+local VERSION="3.2.4y"
 local vortexLaunching=false
 local lastProfileBeforeLoad
 local sessionStarted=os.clock()
@@ -161,7 +161,7 @@ end)
 introTween=tweens:Create(backdrop,TweenInfo.new(.14,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=0})introTween:Play()
 cardTween=tweens:Create(card,TweenInfo.new(.14,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{GroupTransparency=0})cardTween:Play()
 -- Download only sources concurrently; constructors still execute in dependency order.
-local preload={"Library","WorldUIInput","Icons","Navigation","AvatarVisibility","LightingEditor","ShaderCatalog","ShaderBrowser","WraithCatalogUI","CoinIcon","ToyCollection","SoundOverrides","SoundPresets","CrosshairStyles","MapAppearance","MapPresets","InputOverlay","MinecraftMode","MinecraftAssets","AntiKick","VisualPresets","VisualExpansion","Wordmark","Keybinds","MajorInterface","PhysicalMenu","PrimeIcon","ConfigStore"}
+local preload={"Library","WorldUIInput","Icons","Navigation","AvatarVisibility","LightingEditor","ShaderCatalog","ShaderBrowser","WraithCatalogUI","CoinIcon","ToyCollection","SoundOverrides","SoundPresets","CrosshairStyles","MapAppearance","MapPresets","InputOverlay","RocketCamera","MinecraftMode","MinecraftAssets","AntiKick","VisualPresets","VisualExpansion","Wordmark","Keybinds","MajorInterface","PhysicalMenu","PrimeIcon","ConfigStore"}
 startup.Downloads={}local nextDownload=0 local downloaded=0
 for _,name in ipairs(preload)do startup.Downloads[name]={Done=sourceCache[name]~=nil,Source=sourceCache[name]}end
 for worker=1,4 do task.defer(function()
@@ -430,6 +430,15 @@ local ru={
 
     ["Home"]="Главная",
     ["Favorites"]="Избранное",
+    ["Rocket camera"]="Камера ракеты",
+    ["Follow rocket"]="Слежение за ракетой",
+    ["Camera view"]="Вид камеры",
+    ["Third person"]="От третьего лица",
+    ["First person"]="От первого лица",
+    ["Follow distance"]="Дистанция слежения",
+    ["Waiting for your rocket"]="Ожидание своей ракеты",
+    ["Following your rocket"]="Слежение за своей ракетой",
+    ["Rocket camera disabled"]="Камера ракеты выключена",
     ["Minecraft"]="Minecraft",
     ["Minecraft mode"]="Режим Minecraft",
     ["Mode"]="Подрежим",

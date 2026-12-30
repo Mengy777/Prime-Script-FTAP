@@ -1,8 +1,10 @@
 # Prime Visuals / Prime Vortex — project memory
 
-Updated 2026-10-28. Read before modifying this repository. Verify details against code, Git and CHANGELOG.md; do not reconstruct algorithms from feature names.
+Updated 2026-12-27. Read before modifying this repository. Verify details against code, Git and CHANGELOG.md; do not reconstruct algorithms from feature names.
 
 ## Current checkpoint
+
+- 3.2.4y adds passive RocketCamera under Favorites. Stable keys rocketFollowEnabled, rocketCameraView, rocketCameraDistance plus toggle binding bring settings to556. Track only own BombMissile toys in own spawn/owned-plot folders. ChildAdded sequences newly observed spawns, later spawns replace the target, destruction waits for a new spawn instead of selecting older toys. Existing startup toys use enumeration order. No rocket physics/server calls. Restore camera on off/loss/death/replacement/unload, exclude other camera modes. tests/sim/rocket_camera.py covers deterministic selection/transforms/lifecycle, live FTAP hierarchy/framing remain pending.
 
 - **Major3 override:**3.0.0 implements docs/Major-3.0.md. All categories use native merged cards without upper section bars; Home layout preserved. Omega replaces header mark. Keybinds/MajorInterface own input/UI with early cleanup.395 settings,121 bind_* keys default empty (no RightShift/3/F4 defaults), mouse1–3 supported. Movement/E/native mannequin controls remain. HUD click or fallback launcher opens menu. Appearance/HUD autosave. Validate bindings before profile mutation and clear router before applying. Tests run via tools/compile.mjs (absolute luau-web path) and tests/run_simulations.py. Prior explicit no-loading/no-new-theme rules are superseded by this user Major3 request. Actual visual/live3.0 approval remains pending; standalone Vortex unchanged.
 
@@ -11,7 +13,7 @@ Updated 2026-10-28. Read before modifying this repository. Verify details agains
 
 - Prime Visuals is a personal Roblox **Fling Things and People (FTAP)** project. Author Roblox username: **876osamuha**. GitHub owner: **Mengy777**.
 - Repository: https://github.com/Mengy777/Prime-Script-FTAP ; branch `main`.
-- Published runtime target: **3.2.4s**, tag `v3.2.4s`. Next normal runtime version: **3.2.4t**. Consult Git for the release commit.
+- Published runtime target: **3.2.4y**, tag `v3.2.4y`. Next normal runtime version: **3.2.4z**. Consult Git for the release commit.
 - Prime Vortex: **0.2.2**, tag `vortex-v0.2.2`: separate black/red UI shell, no gameplay functionality. Do not develop it without a new user request.
 - The user is considering a separate script for another game and wants this project preserved for later. No new game/name/project is selected. Do not silently port FTAP remotes or repurpose this repo.
 - Documentation-only edits need no runtime version/tag; functional releases do.
